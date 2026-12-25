@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>✨ Quote Generator — Daily Inspiration</title>
+    <meta
+        name="description"
+        content="Fetch random inspirational quotes through a Flask backend and revisit your latest 10 saved quotes stored in SQLite."
+    />
+
+    <!-- Google Fonts with graceful system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="site-header" id="siteHeader">
+        <nav class="navbar container" aria-label="Primary navigation">
+            <a href="#home" class="brand">
+                <span class="brand-sparkle" aria-hidden="true">✨</span>
+                <span>Quote Generator</span>
+            </a>
+
+            <button
+                type="button"
+                class="nav-toggle"
+                id="navToggle"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                aria-controls="navLinks"
+            >
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#new-quote" class="nav-link">New Quote</a></li>
+                <li><a href="#history" class="nav-link">History</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <img
+                src="{{ url_for('static', filename='images/hero.jpg') }}"
+                alt="Peaceful sunrise over misty mountains"
+                class="hero-bg"
+            />
+            <div class="hero-overlay" aria-hidden="true"></div>
+
+            <div class="hero-content container">
+                <span class="hero-badge">Daily Dose of Positivity</span>
+                <h1 class="hero-title">
+                    <span aria-hidden="true">✨</span> Quote Generator
+                </h1>
+                <p class="hero-subtitle">
+                    A little inspiration can change your whole day.
+                </p>
+            </div>
+        </section>
+
+        <!-- Main Quote Card Section -->
+        <section class="quote-section" id="new-quote" aria-label="Featured Quote">
+            <div class="container">
+                <article class="quote-card">
+                    <div class="quote-card-accent" aria-hidden="true"></div>
+
+                    <div class="quote-card-top">
+                        <span class="quote-mark" aria-hidden="true">❝</span>
+                        <img
+                            src="{{ url_for('static', filename='images/decoration.png') }}"
+                            alt=""
+                            class="quote-decoration"
+                            aria-hidden="true"
+                        />
+                    </div>
+
+                    <!-- Dynamic Quote Content -->
+                    <div class="quote-display" id="quoteDisplay" aria-live="polite">
+                        <blockquote class="quote-text" id="quoteText">
+                            "Success is not final, failure is not fatal: it is the courage to continue that counts."
+                        </blockquote>
+                        <p class="quote-author" id="quoteAuthor">— Winston Churchill</p>
+                    </div>
+
+                    <!-- Inline Status / Friendly Error Alert -->
+                    <div
+                        class="status-banner"
+                        id="statusBanner"
+                        role="status"
+                        aria-live="assertive"
+                        hidden
+                    ></div>
+
+                    <!-- Action Buttons -->
+                    <div class="quote-actions">
+                        <button type="button" class="btn-primary" id="newQuoteBtn">
+                            <span class="btn-spinner" id="btnSpinner" aria-hidden="true" hidden></span>
+                            <span class="btn-label" id="btnLabel">✨ Get New Quote</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            id="copyQuoteBtn"
+                            title="Copy quote to clipboard"
+                            aria-label="Copy quote to clipboard"
+                        >
+                            <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="copyLabel">Copy</span>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Quote History Section -->
+        <section class="history-section" id="history">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-eyebrow">Saved in SQLite</span>
+                    <h2 class="section-title">
+                        <span aria-hidden="true">📖</span> Quote History
+                    </h2>
+                    <p class="section-subtitle">
+                        Your recent moments of inspiration
+                    </p>
+                    <div class="history-meta" id="historyMeta">
+                        <span class="history-count" id="historyCount">Loading saved quotes…</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic History Grid -->
+                <div class="history-grid" id="historyGrid" aria-live="polite"></div>
+
+                <!-- Empty History State -->
+                <div class="empty-state" id="emptyState" hidden>
+                    <div class="empty-icon" aria-hidden="true">📖</div>
+                    <h3 class="empty-title">No quotes saved yet.</h3>
+                    <p class="empty-text">
+                        Click <strong>"Get New Quote"</strong> to start your inspiration journey!
+                    </p>
+                </div>
+
+                <!-- History Load Error State -->
+                <div class="history-error" id="historyError" role="alert" hidden>
+                    <span aria-hidden="true">☕</span>
+                    <span id="historyErrorText">We couldn't load your quote history right now. Please refresh or try again.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about-section" id="about">
+            <div class="container">
+                <div class="about-card">
+                    <div class="about-image-wrap">
+                        <img
+                            src="{{ url_for('static', filename='images/books.jpg') }}"
+                            alt="Open hardcover book beside a warm cup of coffee in morning sunlight"
+                            class="about-image"
+                            loading="lazy"
+                        />
+                    </div>
+
+                    <div class="about-content">
+                        <span class="section-eyebrow">Full-Stack Project</span>
+                        <h2 class="about-title">About Quote Generator</h2>
+                        <p class="about-text">
+                            Quote Generator is a full-stack web application that fetches
+                            inspirational quotes from an external API and stores your recent
+                            quotes securely in a SQLite database.
+                        </p>
+                        <p class="about-subtext">
+                            Every quote is fetched through the Flask backend with timeout and
+                            error protection, checked against a unique database constraint to
+                            prevent duplicates, and preserved across server restarts.
+                        </p>
+
+                        <ul class="tech-list" aria-label="Technologies used">
+                            <li class="tech-pill pill-purple">Python</li>
+                            <li class="tech-pill pill-blue">Flask</li>
+                            <li class="tech-pill pill-indigo">SQLite</li>
+                            <li class="tech-pill pill-pink">Requests</li>
+                            <li class="tech-pill pill-orange">HTML</li>
+                            <li class="tech-pill pill-teal">CSS</li>
+                            <li class="tech-pill pill-gold">JavaScript</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-glow glow-left" aria-hidden="true"></div>
+        <div class="footer-glow glow-right" aria-hidden="true"></div>
+        <div class="container footer-content">
+            <p class="footer-brand">
+                <span aria-hidden="true">✨</span> Quote Generator
+            </p>
+            <p class="footer-tagline">
+                Find inspiration. Save the moment. Keep going.
+            </p>
+            <p class="footer-stack">Built with Python + Flask + SQLite</p>
+            <p class="footer-copy">© 2026 Quote Generator</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
